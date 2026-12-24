@@ -1273,3 +1273,236 @@
     window.addEventListener("pageshow", updateView);
     updateView();
 })();
+
+(() => {
+    const loginModal = document.querySelector("#loginModal");
+    if (!loginModal) return;
+
+    const ADMIN_AUTH_KEY = "saafKarachiAdminLoggedIn";
+    const USER_AUTH_KEY = "saafKarachiUser";
+    const USERS_KEY = "saafKarachiUsers";
+
+    // Demo login credentials
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "admin123";
+    const DEMO_USER_EMAIL = "user@saafkarachi.pk";
+    const DEMO_USER_PASS = "user123";
+
+    const openUserLogin = document.querySelector("#openUserLogin");
+    const openAdminLogin = document.querySelector("#openAdminLogin");
+    const closeLoginModal = document.querySelector("#closeLoginModal");
+
+    const navAuthButtons = document.querySelector("#navAuthButtons");
+    const navUserMenu = document.querySelector("#navUserMenu");
+    const navRoleLabel = document.querySelector("#navRoleLabel");
+    const navLogoutBtn = document.querySelector("#navLogoutBtn");
+
+    const tabUserLogin = document.querySelector("#tabUserLogin");
+    const tabAdminLogin = document.querySelector("#tabAdminLogin");
+
+    const userAuthForm = document.querySelector("#userAuthForm");
+    const userNameGroup = document.querySelector("#userNameGroup");
+    const userFullName = document.querySelector("#userFullName");
+    const userEmail = document.querySelector("#userEmail");
+    const userPassword = document.querySelector("#userPassword");
+    const userAuthError = document.querySelector("#userAuthError");
+    const userAuthSubmit = document.querySelector("#userAuthSubmit");
+    const userAuthToggleText = document.querySelector("#userAuthToggleText");
+    const userAuthToggleBtn = document.querySelector("#userAuthToggleBtn");
+
+    const modalAdminForm = document.querySelector("#modalAdminForm");
+    const modalAdminUsername = document.querySelector("#modalAdminUsername");
+    const modalAdminPassword = document.querySelector("#modalAdminPassword");
+    const modalAdminError = document.querySelector("#modalAdminError");
+
+    let isSignUp = false;
+
+    function getUsers() {
+        try {
+            const users = JSON.parse(localStorage.getItem(USERS_KEY));
+            return Array.isArray(users) ? users : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+        try {
+            return JSON.parse(sessionStorage.getItem(USER_AUTH_KEY));
+        } catch {
+            return null;
+        }
+    }
+
+    function isAdminLoggedIn() {
+        return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+    }
+
+    function updateNavAuth() {
+        const admin = isAdminLoggedIn();
+        const user = getCurrentUser();
+
+        if (admin) {
+            navAuthButtons.hidden = true;
+            navUserMenu.hidden = false;
+            navRoleLabel.textContent = "Admin";
+        } else if (user && user.name) {
+            const firstName = user.name.trim().split(/\s+/)[0];
+            navAuthButtons.hidden = true;
+            navUserMenu.hidden = false;
+            navRoleLabel.textContent = `Hi, ${firstName}`;
+        } else {
+            navAuthButtons.hidden = false;
+            navUserMenu.hidden = true;
+        }
+    }
+
+    function setUserMode(signUp) {
+        isSignUp = signUp;
+        userNameGroup.hidden = !signUp;
+        userFullName.required = signUp;
+        userAuthSubmit.textContent = signUp ? "Create Account →" : "Login as User →";
+        userAuthToggleText.textContent = signUp
+            ? "Already have an account?"
+            : "New user?";
+        userAuthToggleBtn.textContent = signUp ? "Login here" : "Create account";
+        userAuthError.hidden = true;
+    }
+
+    function switchTab(role) {
+        const showAdmin = role === "admin";
+        tabUserLogin.classList.toggle("active", !showAdmin);
+        tabAdminLogin.classList.toggle("active", showAdmin);
+        userAuthForm.hidden = showAdmin;
+        modalAdminForm.hidden = !showAdmin;
+        userAuthError.hidden = true;
+        modalAdminError.hidden = true;
+
+        if (!showAdmin) setUserMode(false);
+    }
+
+    function openModal(role) {
+        switchTab(role);
+        loginModal.hidden = false;
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+        loginModal.hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    openUserLogin.addEventListener("click", () => openModal("user"));
+    openAdminLogin.addEventListener("click", () => openModal("admin"));
+    closeLoginModal.addEventListener("click", closeModal);
+
+    loginModal.addEventListener("click", event => {
+        if (event.target === loginModal) closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !loginModal.hidden) closeModal();
+    });
+
+    tabUserLogin.addEventListener("click", () => switchTab("user"));
+    tabAdminLogin.addEventListener("click", () => switchTab("admin"));
+    userAuthToggleBtn.addEventListener("click", () => setUserMode(!isSignUp));
+
+    // User Login / Sign Up
+    userAuthForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const email = userEmail.value.trim().toLowerCase();
+        const password = userPassword.value;
+        const users = getUsers();
+
+        if (isSignUp) {
+            const name = userFullName.value.trim();
+
+            if (!name) {
+                userAuthError.textContent = "Please enter your full name.";
+                userAuthError.hidden = false;
+                return;
+            }
+
+            if (email === DEMO_USER_EMAIL || users.some(u => u.email === email)) {
+                userAuthError.textContent = "An account with this email already exists. Please login.";
+                userAuthError.hidden = false;
+                return;
+            }
+
+            const newUser = { name, email, password };
+            users.push(newUser);
+            saveUsers(users);
+
+            sessionStorage.removeItem(ADMIN_AUTH_KEY);
+            sessionStorage.setItem(USER_AUTH_KEY, JSON.stringify({ name, email }));
+            userAuthForm.reset();
+            closeModal();
+            updateNavAuth();
+            return;
+        }
+
+        let matchedUser = null;
+
+        if (email === DEMO_USER_EMAIL && password === DEMO_USER_PASS) {
+            matchedUser = { name: "Citizen User", email };
+        } else {
+            const found = users.find(u => u.email === email && u.password === password);
+            if (found) matchedUser = { name: found.name, email: found.email };
+        }
+
+        if (matchedUser) {
+            sessionStorage.removeItem(ADMIN_AUTH_KEY);
+            sessionStorage.setItem(USER_AUTH_KEY, JSON.stringify(matchedUser));
+            userAuthError.hidden = true;
+            userAuthForm.reset();
+            closeModal();
+            updateNavAuth();
+        } else {
+            userAuthError.textContent = "Wrong email or password.";
+            userAuthError.hidden = false;
+            userPassword.value = "";
+            userPassword.focus();
+        }
+    });
+
+    // Admin Login (redirects straight to Admin Dashboard)
+    modalAdminForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        if (
+            modalAdminUsername.value.trim() === ADMIN_USER &&
+            modalAdminPassword.value === ADMIN_PASS
+        ) {
+            sessionStorage.removeItem(USER_AUTH_KEY);
+            sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+            modalAdminError.hidden = true;
+            modalAdminForm.reset();
+            closeModal();
+            updateNavAuth();
+
+            const inPages = window.location.pathname.includes("/pages/");
+            window.location.href = inPages ? "admin.html" : "pages/admin.html";
+        } else {
+            modalAdminError.textContent = "Wrong admin username or password.";
+            modalAdminError.hidden = false;
+            modalAdminPassword.value = "";
+            modalAdminPassword.focus();
+        }
+    });
+
+    // Logout
+    navLogoutBtn.addEventListener("click", () => {
+        sessionStorage.removeItem(USER_AUTH_KEY);
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        updateNavAuth();
+    });
+
+    window.addEventListener("pageshow", updateNavAuth);
+    updateNavAuth();
+})();

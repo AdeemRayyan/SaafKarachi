@@ -1,279 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Report garbage, overflowing bins and illegal dumping in Karachi through Saaf Karachi.">
+    <title>Saaf Karachi | Cleaner Streets Start With You</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
 
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Report garbage, overflowing bins and illegal dumping in Karachi through Saaf Karachi.">
-        <title>Saaf Karachi | Cleaner Streets Start With You</title>
-        <link rel="stylesheet" href="style.css">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    </head>
-    <body>
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark">S</span>
+                <span>saaf<span>karachi</span></span>
+            </a>
 
-        <header class="navbar">
-            <div class="container nav-container">
-                <a href="index.html" class="logo">
-                    <span class="logo-mark">S</span>
-                    <span>saaf<span>karachi</span></span>
-                </a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="pages/report.html">Report Waste</a>
+                <a href="pages/maps.html">Waste Map</a>
+                <a href="pages/request.html">All Requests</a>
+                <a href="pages/admin.html">Admin Dashboard</a>
+            </nav>
 
-                
-      <nav class="nav-links" id="navLinks">
-        
-        <a href="index.html">Home</a>
-        <a href="pages/report.html">Report Waste</a>
-        <a href="pages/maps.html">Waste Map</a>
-        <a href="pages/request.html">All Requests</a>
-        <a href="pages/admin.html">Admin Dashboard</a>
-      
-    </nav>
-                
+            <div class="nav-right">
+                <div class="nav-auth" id="navAuthButtons">
+                    <button type="button" class="nav-user-btn" id="openUserLogin">
+                        User<span class="hide-xs"> Login</span>
+                    </button>
+                    <button type="button" class="nav-admin-btn" id="openAdminLogin">
+                        Admin<span class="hide-xs"> Login</span>
+                    </button>
+                </div>
 
-                <a href="pages/report.html" class="nav-cta">Report an issue <span>↗</span></a>
+                <div class="nav-user-menu" id="navUserMenu" hidden>
+                    <span class="nav-role-badge" id="navRoleLabel"></span>
+                    <button type="button" class="nav-logout-btn" id="navLogoutBtn">Logout</button>
+                </div>
 
                 <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
                     ☰
                 </button>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main>
+    <main>
 
-            <section class="hero">
-                <div class="container hero-grid">
-                    <div class="hero-content">
-                        <div class="hero-label">
-                            <span class="label-dot"></span>
-                            A COMMUNITY INITIATIVE FOR KARACHI
-                        </div>
-
-                        <h1>
-                            See waste?<br>
-                            <span>Report it.</span><br>
-                            Help clean your city.
-                        </h1>
-
-                        <p class="hero-description">
-                            From overflowing bins to garbage dumped on roadsides,
-                            help make Karachi cleaner by reporting waste problems
-                            in your neighbourhood.
-                        </p>
-
-                        <div class="hero-actions">
-                            <a href="pages/report.html" class="btn-primary">
-                                Report Waste <span>→</span>
-                            </a>
-                            <a href="#how-it-works" class="btn-secondary">
-                                How it works
-                            </a>
-                        </div>
-
-                        <div class="hero-note">
-                            <span>✓</span>
-                            Your neighbourhood. Your voice. Your city.
-                        </div>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-label">
+                        <span class="label-dot"></span>
+                        A COMMUNITY INITIATIVE FOR KARACHI
                     </div>
 
-                    <div class="hero-visual">
-                        <div class="photo-frame">
-                            <img
-                                src="https://i.tribune.com.pk/media/images/garbage1765301989-0/garbage1765301989-0.jpg"
-                                alt="Roadside garbage accumulation on a Karachi service road"
-                            >
-                            <div class="photo-caption">
-                                <span class="caption-dot"></span>
-                                A real waste management concern in Karachi
-                            </div>
-                        </div>
+                    <h1>
+                        See waste?<br>
+                        <span>Report it.</span><br>
+                        Help clean your city.
+                    </h1>
 
-                        <div class="photo-credit">
-                            Photo: The Express Tribune ·
-                            <a href="https://tribune.com.pk/story/2581344/residents-choke-as-sswmb-turns-open-plot-into-dumping-site-in-karachi" target="_blank" rel="noopener noreferrer">Original report</a>
-                        </div>
+                    <p class="hero-description">
+                        From overflowing bins to garbage dumped on roadsides,
+                        help make Karachi cleaner by reporting waste problems
+                        in your neighbourhood.
+                    </p>
 
-                        <div class="floating-card">
-                            <div class="floating-icon">📍</div>
-                            <div>
-                                <strong>Report your area</strong>
-                                <span>Help highlight local issues</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="problem-section" id="issues">
-                <div class="container">
-                    <div class="section-heading">
-                        <span class="section-label">WHAT CAN YOU REPORT?</span>
-                        <h2>Let's address the problems<br><span>we see around us.</span></h2>
-                        <p>Found a waste problem in your neighbourhood? Choose the issue and report it.</p>
-                    </div>
-
-                    <div class="issue-grid">
-                        <article class="issue-card">
-                            <div class="issue-icon">🗑️</div>
-                            <h3>Overflowing Bins</h3>
-                            <p>Garbage overflowing from public collection bins.</p>
-                            <a href="pages/report.html">Report this issue →</a>
-                        </article>
-
-                        <article class="issue-card">
-                            <div class="issue-icon">🏘️</div>
-                            <h3>Illegal Dumping</h3>
-                            <p>Waste piles accumulating on roadsides and open plots.</p>
-                            <a href="pages/report.html">Report this issue →</a>
-                        </article>
-
-                        <article class="issue-card">
-                            <div class="issue-icon">🌧️</div>
-                            <h3>Blocked Drains</h3>
-                            <p>Garbage and plastic waste blocking drainage channels.</p>
-                            <a href="pages/report.html">Report this issue →</a>
-                        </article>
-
-                        <article class="issue-card">
-                            <div class="issue-icon">🚛</div>
-                            <h3>Missed Collection</h3>
-                            <p>Garbage left uncollected at designated collection points.</p>
-                            <a href="pages/report.html">Report this issue →</a>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <section class="how-section" id="how-it-works">
-                <div class="container">
-                    <div class="section-heading">
-                        <span class="section-label">SIMPLE AND EASY</span>
-                        <h2>How does <span>it work?</span></h2>
-                        <p>Reporting a waste problem takes just a few simple steps.</p>
-                    </div>
-
-                    <div class="steps-grid">
-                        <article class="step-card">
-                            <span class="step-number">01</span>
-                            <div class="step-icon">📷</div>
-                            <h3>Capture the issue</h3>
-                            <p>Take a photo of the garbage or waste problem in your area.</p>
-                        </article>
-
-                        <article class="step-card">
-                            <span class="step-number">02</span>
-                            <div class="step-icon">📍</div>
-                            <h3>Submit the report</h3>
-                            <p>Add the location, select the issue and submit your complaint.</p>
-                        </article>
-
-                        <article class="step-card">
-                            <span class="step-number">03</span>
-                            <div class="step-icon">📋</div>
-                            <h3>Track the progress</h3>
-                            <p>Get a report reference and check its latest status.</p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <section class="community-section">
-                <div class="container community-grid">
-                    <div class="community-content">
-                        <span class="section-label">OUR CITY, OUR RESPONSIBILITY</span>
-                        <h2>A cleaner Karachi starts with <span>community action.</span></h2>
-                        <p>
-                            When residents report waste problems with accurate
-                            locations and photographs, issues become easier to
-                            identify, organize and follow up.
-                        </p>
+                    <div class="hero-actions">
                         <a href="pages/report.html" class="btn-primary">
-                            Report a Waste Problem →
+                            Report Waste <span>→</span>
+                        </a>
+                        <a href="#how-it-works" class="btn-secondary">
+                            How it works
                         </a>
                     </div>
 
-                    <div class="community-panel">
-                        <div class="panel-top">
-                            <span class="panel-dot"></span>
-                            HOW REPORTS MOVE
+                    <div class="hero-note">
+                        <span>✓</span>
+                        Your neighbourhood. Your voice. Your city.
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="photo-frame">
+                        <img
+                            src="https://i.tribune.com.pk/media/images/garbage1765301989-0/garbage1765301989-0.jpg"
+                            alt="Roadside garbage accumulation on a Karachi service road"
+                        >
+                        <div class="photo-caption">
+                            <span class="caption-dot"></span>
+                            A real waste management concern in Karachi
                         </div>
+                    </div>
 
-                        <div class="panel-flow">
-                            <div class="flow-icon">👤</div>
-                            <div>
-                                <strong>Citizen submits a report</strong>
-                                <span>Photo, category and location</span>
-                            </div>
-                        </div>
+                    <div class="photo-credit">
+                        Photo: The Express Tribune ·
+                        <a href="https://tribune.com.pk/story/2581344/residents-choke-as-sswmb-turns-open-plot-into-dumping-site-in-karachi" target="_blank" rel="noopener noreferrer">Original report</a>
+                    </div>
 
-                        <div class="flow-line"></div>
-
-                        <div class="panel-flow">
-                            <div class="flow-icon">🖥️</div>
-                            <div>
-                                <strong>Admin reviews the issue</strong>
-                                <span>Report is reviewed and prioritized</span>
-                            </div>
-                        </div>
-
-                        <div class="flow-line"></div>
-
-                        <div class="panel-flow">
-                            <div class="flow-icon">✅</div>
-                            <div>
-                                <strong>Progress is updated</strong>
-                                <span>Citizens can follow the status</span>
-                            </div>
+                    <div class="floating-card">
+                        <div class="floating-icon">📍</div>
+                        <div>
+                            <strong>Report your area</strong>
+                            <span>Help highlight local issues</span>
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="cta-section">
-                <div class="container cta-content">
-                    <span>BE PART OF THE CHANGE</span>
-                    <h2>Don't ignore the problem.<br>Report it.</h2>
-                    <p>One report can help bring attention to a waste problem in your neighbourhood.</p>
-                    <a href="pages/report.html" class="cta-button">Report Waste Now <span>→</span></a>
+        <section class="problem-section" id="issues">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="section-label">WHAT CAN YOU REPORT?</span>
+                    <h2>Let's address the problems<br><span>we see around us.</span></h2>
+                    <p>Found a waste problem in your neighbourhood? Choose the issue and report it.</p>
                 </div>
-            </section>
 
-        </main>
+                <div class="issue-grid">
+                    <article class="issue-card">
+                        <div class="issue-icon">🗑️</div>
+                        <h3>Overflowing Bins</h3>
+                        <p>Garbage overflowing from public collection bins.</p>
+                        <a href="pages/report.html">Report this issue →</a>
+                    </article>
 
-        <footer class="footer">
-            <div class="container footer-main">
-                <div class="footer-brand">
-                    <a href="index.html" class="logo footer-logo">
-                        <span class="logo-mark">S</span>
-                        <span>saaf<span>karachi</span></span>
+                    <article class="issue-card">
+                        <div class="issue-icon">🏘️</div>
+                        <h3>Illegal Dumping</h3>
+                        <p>Waste piles accumulating on roadsides and open plots.</p>
+                        <a href="pages/report.html">Report this issue →</a>
+                    </article>
+
+                    <article class="issue-card">
+                        <div class="issue-icon">🌧️</div>
+                        <h3>Blocked Drains</h3>
+                        <p>Garbage and plastic waste blocking drainage channels.</p>
+                        <a href="pages/report.html">Report this issue →</a>
+                    </article>
+
+                    <article class="issue-card">
+                        <div class="issue-icon">🚛</div>
+                        <h3>Missed Collection</h3>
+                        <p>Garbage left uncollected at designated collection points.</p>
+                        <a href="pages/report.html">Report this issue →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-section" id="how-it-works">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="section-label">SIMPLE AND EASY</span>
+                    <h2>How does <span>it work?</span></h2>
+                    <p>Reporting a waste problem takes just a few simple steps.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number">01</span>
+                        <div class="step-icon">📷</div>
+                        <h3>Capture the issue</h3>
+                        <p>Take a photo of the garbage or waste problem in your area.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">02</span>
+                        <div class="step-icon">📍</div>
+                        <h3>Submit the report</h3>
+                        <p>Add the location, select the issue and submit your complaint.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">03</span>
+                        <div class="step-icon">📋</div>
+                        <h3>Track the progress</h3>
+                        <p>Get a report reference and check its latest status.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="community-section">
+            <div class="container community-grid">
+                <div class="community-content">
+                    <span class="section-label">OUR CITY, OUR RESPONSIBILITY</span>
+                    <h2>A cleaner Karachi starts with <span>community action.</span></h2>
+                    <p>
+                        When residents report waste problems with accurate
+                        locations and photographs, issues become easier to
+                        identify, organize and follow up.
+                    </p>
+                    <a href="pages/report.html" class="btn-primary">
+                        Report a Waste Problem →
                     </a>
-                    <p>Helping communities highlight waste problems and work towards cleaner neighbourhoods.</p>
                 </div>
 
-                <div class="footer-column">
-                    <h4>Explore</h4>
-                    <a href="index.html">Home</a>
-                    <a href="pages/report.html">Report Waste</a>
-                    <a href="pages/map.html">Waste Map</a>
-                </div>
+                <div class="community-panel">
+                    <div class="panel-top">
+                        <span class="panel-dot"></span>
+                        HOW REPORTS MOVE
+                    </div>
 
-                <div class="footer-column">
-                    <h4>Our Platform</h4>
-                    <a href="#issues">What to Report</a>
-                    <a href="#how-it-works">How It Works</a>
-                    <a href="pages/admin.html">Admin Dashboard</a>
+                    <div class="panel-flow">
+                        <div class="flow-icon">👤</div>
+                        <div>
+                            <strong>Citizen submits a report</strong>
+                            <span>Photo, category and location</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-line"></div>
+
+                    <div class="panel-flow">
+                        <div class="flow-icon">🖥️</div>
+                        <div>
+                            <strong>Admin reviews the issue</strong>
+                            <span>Report is reviewed and prioritized</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-line"></div>
+
+                    <div class="panel-flow">
+                        <div class="flow-icon">✅</div>
+                        <div>
+                            <strong>Progress is updated</strong>
+                            <span>Citizens can follow the status</span>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="footer-bottom">
-                <div class="container">
-                    <span>© 2026 Saaf Karachi. Built for a cleaner city.</span>
-                    <span>A hackathon prototype, not an official government complaint service.</span>
-                </div>
+        <section class="cta-section">
+            <div class="container cta-content">
+                <span>BE PART OF THE CHANGE</span>
+                <h2>Don't ignore the problem.<br>Report it.</h2>
+                <p>One report can help bring attention to a waste problem in your neighbourhood.</p>
+                <a href="pages/report.html" class="cta-button">Report Waste Now <span>→</span></a>
             </div>
-        </footer>
+        </section>
 
-        <script src="script.js" defer></script>
-    </body>
-    </html>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-main">
+            <div class="footer-brand">
+                <a href="index.html" class="logo footer-logo">
+                    <span class="logo-mark">S</span>
+                    <span>saaf<span>karachi</span></span>
+                </a>
+                <p>Helping communities highlight waste problems and work towards cleaner neighbourhoods.</p>
+            </div>
+
+            <div class="footer-column">
+                <h4>Explore</h4>
+                <a href="index.html">Home</a>
+                <a href="pages/report.html">Report Waste</a>
+                <a href="pages/map.html">Waste Map</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Our Platform</h4>
+                <a href="#issues">What to Report</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="pages/admin.html">Admin Dashboard</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <span>© 2026 Saaf Karachi. Built for a cleaner city.</span>
+                <span>A hackathon prototype, not an official government complaint service.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIN MODAL (User & Admin) -->
+    <div class="auth-modal" id="loginModal" hidden>
+        <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+            <div class="auth-modal-top">
+                <div>
+                    <span class="section-label">SAAF KARACHI ACCOUNT</span>
+                    <h2 id="authModalTitle">Welcome Back</h2>
+                </div>
+                <button type="button" class="auth-close-btn" id="closeLoginModal" aria-label="Close login">✕</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabUserLogin">User Login</button>
+                <button type="button" class="auth-tab" id="tabAdminLogin">Admin Login</button>
+            </div>
+
+            <!-- USER LOGIN / SIGN UP -->
+            <form id="userAuthForm">
+                <div class="form-group" id="userNameGroup" hidden>
+                    <label for="userFullName">Full Name</label>
+                    <input type="text" id="userFullName" placeholder="Enter your name" autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="userEmail">Email</label>
+                    <input type="email" id="userEmail" placeholder="Enter your email" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" placeholder="Enter password" autocomplete="current-password" minlength="4" required>
+                </div>
+
+                <p class="auth-error" id="userAuthError" hidden></p>
+
+                <button type="submit" class="auth-submit-btn" id="userAuthSubmit">Login as User →</button>
+
+                <p class="auth-switch-text">
+                    <span id="userAuthToggleText">New user?</span>
+                    <button type="button" class="auth-link-btn" id="userAuthToggleBtn">Create account</button>
+                </p>
+            </form>
+
+            <!-- ADMIN LOGIN -->
+            <form id="modalAdminForm" hidden>
+                <div class="form-group">
+                    <label for="modalAdminUsername">Admin Username</label>
+                    <input type="text" id="modalAdminUsername" placeholder="Enter admin username" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modalAdminPassword">Password</label>
+                    <input type="password" id="modalAdminPassword" placeholder="Enter admin password" autocomplete="current-password" required>
+                </div>
+
+                <p class="auth-error" id="modalAdminError" hidden></p>
+
+                <button type="submit" class="auth-submit-btn">Login as Admin →</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
