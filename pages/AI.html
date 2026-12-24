@@ -10,20 +10,24 @@
 <body>
 
     <header class="navbar">
-        <a href="../index.html" class="logo">Saaf Karachi</a>
+    <div class="container nav-container">
+        <a href="../index.html" class="logo">
+            <span class="logo-mark">S</span>
+            <span>saaf<span>karachi</span></span>
+        </a>
 
         <nav class="nav-links" id="navLinks">
             <a href="../index.html">Home</a>
             <a href="report.html">Report Waste</a>
             <a href="map.html">Waste Map</a>
-            <a href="request.html">All Requests</a>
-            <a href="admin.html">Admin</a>
-            <a href="ai.html" class="active">AI Scanner</a>
+            <a href="request.html" class="active">All Requests</a>
+            <a href="admin.html">Admin Dashboard</a>
         </nav>
 
-        <button class="menu-toggle" id="menuToggle">☰</button>
-    </header>
-
+        <button class="menu-toggle" id="menuToggle" type="button"
+            aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+</header>
     <main class="ai-page">
 
         <section class="ai-hero">
@@ -50,14 +54,24 @@
                     <span>JPG, PNG or WEBP</span>
                 </label>
 
-                <input type="file" id="aiImage" accept="image/png,image/jpeg,image/webp" hidden>
+                <input
+                    type="file"
+                    id="aiImage"
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden
+                >
 
                 <div class="ai-preview" id="aiPreview" hidden>
                     <img src="" alt="Selected waste image" id="aiPreviewImage">
                     <button type="button" id="aiRemoveImage">Remove Image</button>
                 </div>
 
-                <button type="button" class="ai-analyze-btn" id="aiAnalyzeBtn" disabled>
+                <button
+                    type="button"
+                    class="ai-analyze-btn"
+                    id="aiAnalyzeBtn"
+                    disabled
+                >
                     Analyze with AI
                 </button>
 
@@ -70,16 +84,16 @@
                     <h2>Analysis Results</h2>
                 </div>
 
-                <div id="aiResult">
-                    <p>Your results will appear here.</p>
-                </div>
+                <div id="aiResult"></div>
             </div>
 
         </section>
 
         <section class="ai-info">
             <h2>Why Recycle?</h2>
+
             <div class="ai-info-grid">
+
                 <div class="ai-info-card">
                     <span>♻️</span>
                     <h3>Reduce Waste</h3>
@@ -97,15 +111,21 @@
                     <h3>Smart Detection</h3>
                     <p>Use AI to understand waste materials and recycling options.</p>
                 </div>
+
             </div>
         </section>
 
     </main>
 
     <footer class="footer">
-        <p>© 2026 Saaf Karachi. Building a cleaner Karachi together.</p>
-    </footer>
+    <div class="footer-bottom">
+        <div class="container">
+            <span>© 2026 Saaf Karachi. Built for a cleaner Karachi.</span>
+        </div>
+    </div>
+</footer>
 
     <script src="../script.js" defer></script>
+
 </body>
 </html>
