@@ -1506,3 +1506,97 @@
     window.addEventListener("pageshow", updateNavAuth);
     updateNavAuth();
 })();
+(() => {
+    const aiImage = document.querySelector("#aiImage");
+
+    if (!aiImage) return;
+
+    const aiPreview = document.querySelector("#aiPreview");
+    const aiPreviewImage = document.querySelector("#aiPreviewImage");
+    const aiRemoveImage = document.querySelector("#aiRemoveImage");
+    const aiAnalyzeBtn = document.querySelector("#aiAnalyzeBtn");
+    const aiMessage = document.querySelector("#aiMessage");
+    const aiResultCard = document.querySelector("#aiResultCard");
+    const aiResult = document.querySelector("#aiResult");
+
+    let selectedFile = null;
+
+    aiImage.addEventListener("change", () => {
+        const file = aiImage.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+            aiMessage.textContent = "Please select a JPG, PNG or WEBP image.";
+            aiImage.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            aiMessage.textContent = "Image size must be less than 5MB.";
+            aiImage.value = "";
+            return;
+        }
+
+        selectedFile = file;
+
+        aiPreviewImage.src = URL.createObjectURL(file);
+        aiPreview.hidden = false;
+        aiAnalyzeBtn.disabled = false;
+        aiMessage.textContent = "";
+        aiResultCard.hidden = true;
+    });
+
+    aiRemoveImage.addEventListener("click", () => {
+        selectedFile = null;
+        aiImage.value = "";
+        aiPreviewImage.removeAttribute("src");
+        aiPreview.hidden = true;
+        aiAnalyzeBtn.disabled = true;
+        aiMessage.textContent = "";
+        aiResultCard.hidden = true;
+    });
+
+    aiAnalyzeBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+
+        aiAnalyzeBtn.disabled = true;
+        aiAnalyzeBtn.textContent = "Analyzing Image...";
+        aiMessage.textContent = "Gemini AI is analyzing your image...";
+        aiResultCard.hidden = true;
+
+        try {
+            const formData = new FormData();
+            formData.append("image", selectedFile);
+
+            const response = await fetch("/api/analyze-waste", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Image analysis failed.");
+            }
+
+            aiResult.textContent = "";
+
+            const result = document.createElement("div");
+            result.className = "ai-result-content";
+            result.textContent = data.analysis || "No analysis was returned.";
+
+            aiResult.appendChild(result);
+            aiResultCard.hidden = false;
+            aiMessage.textContent = "Analysis completed successfully.";
+
+        } catch (error) {
+            aiMessage.textContent = error.message || "Something went wrong. Please try again.";
+        } finally {
+            aiAnalyzeBtn.disabled = !selectedFile;
+            aiAnalyzeBtn.textContent = "Analyze with AI";
+        }
+    });
+})();

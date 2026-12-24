@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recycling Scanner | Saaf Karachi</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="../index.html" class="logo">Saaf Karachi</a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="../index.html">Home</a>
+            <a href="report.html">Report Waste</a>
+            <a href="map.html">Waste Map</a>
+            <a href="request.html">All Requests</a>
+            <a href="admin.html">Admin</a>
+            <a href="ai.html" class="active">AI Scanner</a>
+        </nav>
+
+        <button class="menu-toggle" id="menuToggle">☰</button>
+    </header>
+
+    <main class="ai-page">
+
+        <section class="ai-hero">
+            <span class="ai-tag">POWERED BY GEMINI AI</span>
+            <h1>AI Recycling Scanner</h1>
+            <p>
+                Upload an image of waste and let AI identify recyclable
+                materials and suggest the correct way to dispose of them.
+            </p>
+        </section>
+
+        <section class="ai-container">
+
+            <div class="ai-upload-card">
+                <div class="ai-card-heading">
+                    <h2>Analyze Your Waste</h2>
+                    <p>Upload a clear image to get started.</p>
+                </div>
+
+                <label for="aiImage" class="ai-upload-area" id="aiUploadArea">
+                    <div class="ai-upload-icon">📷</div>
+                    <h3>Upload Waste Image</h3>
+                    <p>Click here to select an image</p>
+                    <span>JPG, PNG or WEBP</span>
+                </label>
+
+                <input type="file" id="aiImage" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <div class="ai-preview" id="aiPreview" hidden>
+                    <img src="" alt="Selected waste image" id="aiPreviewImage">
+                    <button type="button" id="aiRemoveImage">Remove Image</button>
+                </div>
+
+                <button type="button" class="ai-analyze-btn" id="aiAnalyzeBtn" disabled>
+                    Analyze with AI
+                </button>
+
+                <p class="ai-message" id="aiMessage"></p>
+            </div>
+
+            <div class="ai-result-card" id="aiResultCard" hidden>
+                <div class="ai-result-heading">
+                    <span>AI ANALYSIS</span>
+                    <h2>Analysis Results</h2>
+                </div>
+
+                <div id="aiResult">
+                    <p>Your results will appear here.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="ai-info">
+            <h2>Why Recycle?</h2>
+            <div class="ai-info-grid">
+                <div class="ai-info-card">
+                    <span>♻️</span>
+                    <h3>Reduce Waste</h3>
+                    <p>Help reduce the amount of waste sent to landfills.</p>
+                </div>
+
+                <div class="ai-info-card">
+                    <span>🌍</span>
+                    <h3>Protect Environment</h3>
+                    <p>Support cleaner surroundings and a healthier environment.</p>
+                </div>
+
+                <div class="ai-info-card">
+                    <span>🤖</span>
+                    <h3>Smart Detection</h3>
+                    <p>Use AI to understand waste materials and recycling options.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Saaf Karachi. Building a cleaner Karachi together.</p>
+    </footer>
+
+    <script src="../script.js" defer></script>
+</body>
+</html>
