@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +52,46 @@
 
     <main class="admin-page">
 
-        <section class="admin-header">
+        <section class="admin-login-section" id="adminLoginSection">
+            <div class="admin-login-card">
+                <span class="admin-eyebrow">ADMIN ACCESS</span>
+                <h1>Login as <span>Admin</span></h1>
+                <p>Sign in to manage Saaf Karachi waste reports.</p>
+
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="adminUsername">Username</label>
+                        <input
+                            type="text"
+                            id="adminUsername"
+                            placeholder="Enter username"
+                            autocomplete="username"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adminPassword">Password</label>
+                        <input
+                            type="password"
+                            id="adminPassword"
+                            placeholder="Enter password"
+                            autocomplete="current-password"
+                            required>
+                    </div>
+
+                    <p class="admin-login-error" id="adminLoginError" hidden></p>
+
+                    <button type="submit" class="admin-login-btn">
+                        Login to Dashboard →
+                    </button>
+                </form>
+
+                <a href="../index.html" class="admin-login-back">← Back to Home</a>
+            </div>
+        </section>
+
+
+        <section class="admin-header" hidden>
             <div class="container">
 
                 <div class="admin-breadcrumb">
@@ -74,9 +112,15 @@
                         </p>
                     </div>
 
-                    <a href="report.html" class="admin-create-btn">
-                        <span>+</span> New Report
-                    </a>
+                    <div class="admin-header-actions">
+                        <a href="report.html" class="admin-create-btn">
+                            <span>+</span> New Report
+                        </a>
+
+                        <button type="button" id="adminLogoutBtn" class="admin-logout-btn">
+                            Logout
+                        </button>
+                    </div>
 
                 </div>
 
@@ -84,7 +128,7 @@
         </section>
 
 
-        <section class="admin-content">
+        <section class="admin-content" hidden>
 
             <div class="container" id="adminDashboard">
 

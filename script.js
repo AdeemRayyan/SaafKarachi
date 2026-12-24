@@ -1219,3 +1219,57 @@
     loadRequests();
 
 })();
+
+(() => {
+    const loginSection = document.querySelector("#adminLoginSection");
+    if (!loginSection) return;
+
+    const ADMIN_AUTH_KEY = "saafKarachiAdminLoggedIn";
+    const ADMIN_USER = "admin";     // Change username here
+    const ADMIN_PASS = "admin123";  // Change password here
+
+    const adminHeader = document.querySelector(".admin-header");
+    const adminContent = document.querySelector(".admin-content");
+    const loginForm = document.querySelector("#adminLoginForm");
+    const loginUser = document.querySelector("#adminUsername");
+    const loginPass = document.querySelector("#adminPassword");
+    const loginError = document.querySelector("#adminLoginError");
+    const logoutBtn = document.querySelector("#adminLogoutBtn");
+
+    function isLoggedIn() {
+        return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+    }
+
+    function updateView() {
+        const loggedIn = isLoggedIn();
+        loginSection.hidden = loggedIn;
+        if (adminHeader) adminHeader.hidden = !loggedIn;
+        if (adminContent) adminContent.hidden = !loggedIn;
+    }
+
+    loginForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        if (loginUser.value.trim() === ADMIN_USER && loginPass.value === ADMIN_PASS) {
+            sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+            loginError.hidden = true;
+            loginForm.reset();
+            updateView();
+        } else {
+            loginError.textContent = "Wrong username or password.";
+            loginError.hidden = false;
+            loginPass.value = "";
+            loginPass.focus();
+        }
+    });
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+            sessionStorage.removeItem(ADMIN_AUTH_KEY);
+            updateView();
+        });
+    }
+
+    window.addEventListener("pageshow", updateView);
+    updateView();
+})();
