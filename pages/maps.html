@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Map | Saaf Karachi</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo">
+                <span class="logo-mark">S</span>
+                <span>saaf<span>karachi</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="../index.html">Home</a>
+                <a href="report.html">Report Waste</a>
+                <a href="maps.html" class="active">Waste Map</a>
+                <a href="admin.html">Admin Dashboard</a>
+            </nav>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        </div>
+    </header>
+
+    <main class="map-page">
+
+        <section class="map-header">
+            <span class="map-tag">COMMUNITY REPORTS</span>
+            <h1>Waste Reports Map</h1>
+            <p>
+                Explore reported waste locations across Karachi
+                and track their current status.
+            </p>
+        </section>
+
+        <section class="map-summary">
+            <div class="map-summary-card">
+                <span>Total Reports</span>
+                <h2 id="mapTotalReports">0</h2>
+            </div>
+            <div class="map-summary-card">
+                <span>Pending</span>
+                <h2 id="mapPendingReports">0</h2>
+            </div>
+            <div class="map-summary-card">
+                <span>In Progress</span>
+                <h2 id="mapProgressReports">0</h2>
+            </div>
+            <div class="map-summary-card">
+                <span>Resolved</span>
+                <h2 id="mapResolvedReports">0</h2>
+            </div>
+        </section>
+
+        <section class="map-layout">
+
+            <div class="map-main-card">
+                <div class="map-card-heading">
+                    <div>
+                        <h2>Karachi Waste Map</h2>
+                        <p>Locations shared with reports</p>
+                    </div>
+                    <button type="button" class="map-refresh-btn" id="refreshMap">↻ Refresh</button>
+                </div>
+
+                <div id="wasteMap"></div>
+
+                <div class="map-legend">
+                    <span><i class="legend-dot pending"></i> Pending</span>
+                    <span><i class="legend-dot progress"></i> In Progress</span>
+                    <span><i class="legend-dot resolved"></i> Resolved</span>
+                </div>
+            </div>
+
+            <aside class="map-sidebar">
+                <div class="map-card-heading">
+                    <div>
+                        <h2>Recent Reports</h2>
+                        <p id="mapReportCount">0 reports</p>
+                    </div>
+                </div>
+
+                <div id="mapReportList" class="map-report-list"></div>
+
+                <div id="mapEmptyState" class="map-empty-state">
+                    <span>📍</span>
+                    <h3>No reports yet</h3>
+                    <p>Submitted reports will appear here.</p>
+                </div>
+            </aside>
+
+        </section>
+
+        <div class="map-disclaimer">
+            <strong>Note:</strong> Solid pins show exact GPS locations. Dashed pins show the approximate area. This is a demonstration platform.
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-bottom">
+            <div class="container">
+                <span>© 2026 Saaf Karachi. Built for a cleaner Karachi.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="../script.js" defer></script>
+
+</body>
+</html>

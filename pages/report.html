@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Report garbage, overflowing bins and illegal dumping in your Karachi neighbourhood through Saaf Karachi.">
+    <title>Report Waste | Saaf Karachi</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="container nav-container">
+
+            <a href="../index.html" class="logo">
+                <span class="logo-mark">S</span>
+                <span>saaf<span>karachi</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#issues">What to report</a>
+                <a href="../index.html#how-it-works">How it works</a>
+                <a href="map.html">Waste map</a>
+            </nav>
+
+            <div class="nav-actions">
+
+                <a href="../index.html" class="nav-cta">
+                    Back to Home
+                    <span>↗</span>
+                </a>
+
+
+                <button
+                    class="menu-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false">
+                    ☰
+                </button>
+
+            </div>
+
+        </div>
+    </header>
+
+
+    <main>
+
+        <section class="report-intro">
+            <div class="container">
+
+                <div class="report-breadcrumb">
+                    <a href="../index.html">Home</a>
+                    <span>/</span>
+                    <span>Report Waste</span>
+                </div>
+
+                <span class="section-label">COMMUNITY REPORTING</span>
+
+                <h1>Report a Waste <span>Problem.</span></h1>
+
+                <p>
+                    Found garbage or an overflowing bin in your neighbourhood?
+                    Tell us about it so the issue can be recorded and followed up.
+                </p>
+
+            </div>
+        </section>
+
+
+        <section class="report-main">
+            <div class="container report-layout">
+
+                <div class="report-form-card">
+
+                    <div class="form-heading">
+                        <div>
+                            <span class="section-label">REPORT DETAILS</span>
+                            <h2>Tell us what happened</h2>
+                            <p>Fields marked with * are required.</p>
+                        </div>
+
+                        <div class="form-heading-icon">📋</div>
+                    </div>
+
+
+                    <form id="reportForm">
+
+                        <div class="form-group">
+                            <label for="issueType">Type of waste problem *</label>
+
+                            <select id="issueType" name="issueType" required>
+                                <option value="">Select an issue</option>
+                                <option value="Garbage on roadside">Garbage on roadside</option>
+                                <option value="Overflowing dustbin">Overflowing dustbin</option>
+                                <option value="Open dumping">Open dumping / Empty plot</option>
+                                <option value="Blocked drain">Garbage blocking a drain</option>
+                                <option value="Missed collection">Missed waste collection</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="area">Area / Neighbourhood *</label>
+
+                            <select id="area" name="area" required>
+                                <option value="">Select your area</option>
+                                <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+                                <option value="Gulistan-e-Johar">Gulistan-e-Johar</option>
+                                <option value="North Nazimabad">North Nazimabad</option>
+                                <option value="Nazimabad">Nazimabad</option>
+                                <option value="Korangi">Korangi</option>
+                                <option value="Landhi">Landhi</option>
+                                <option value="Malir">Malir</option>
+                                <option value="Orangi Town">Orangi Town</option>
+                                <option value="Lyari">Lyari</option>
+                                <option value="Clifton">Clifton</option>
+                                <option value="Defence">Defence</option>
+                                <option value="Saddar">Saddar</option>
+                                <option value="Gulberg">Gulberg</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="landmark">Street / Nearest Landmark *</label>
+
+                            <input
+                                type="text"
+                                id="landmark"
+                                name="landmark"
+                                placeholder="e.g. Near a school, market or main road"
+                                maxlength="150"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label>Exact Location (Optional)</label>
+
+                            <button
+                                type="button"
+                                class="location-button"
+                                id="getLocation">
+                                📍 Use My Current Location
+                            </button>
+
+                            <p class="location-message" id="locationMessage">
+                                Allow browser location access to attach your coordinates.
+                            </p>
+
+                            <input type="hidden" id="latitude" name="latitude">
+                            <input type="hidden" id="longitude" name="longitude">
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="description">Describe the problem *</label>
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Tell us what you noticed and how long the waste has been there..."
+                                required></textarea>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="reportPhoto">Upload a Photograph (Optional)</label>
+
+                            <label class="upload-area" for="reportPhoto">
+                                <span class="upload-icon">📷</span>
+                                <strong>Click to upload a photograph</strong>
+                                <span>JPG, PNG or WEBP · Maximum 5 MB</span>
+
+                                <input
+                                    type="file"
+                                    id="reportPhoto"
+                                    name="reportPhoto"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    hidden>
+                            </label>
+
+                            <div class="image-preview" id="imagePreview" hidden>
+                                <img id="previewImage" alt="Selected waste photograph">
+                                <button type="button" id="removeImage">
+                                    Remove Image ✕
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <div class="form-divider"></div>
+
+
+                        <h3 class="optional-heading">
+                            Your Contact Details
+                            <span>Optional</span>
+                        </h3>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+                                <label for="fullName">Your Name</label>
+
+                                <input
+                                    type="text"
+                                    id="fullName"
+                                    name="fullName"
+                                    maxlength="80"
+                                    placeholder="Enter your name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    maxlength="20"
+                                    placeholder="03XX XXXXXXX">
+                            </div>
+
+                        </div>
+
+
+                        <p class="privacy-note">
+                            Your contact details are not displayed in public report listings.
+                        </p>
+
+
+                        <button
+                            type="submit"
+                            class="submit-report-btn"
+                            id="submitReport">
+                            Submit Waste Report <span>→</span>
+                        </button>
+
+                        <p class="form-message" id="formMessage" role="alert"></p>
+
+                    </form>
+
+
+                    <div class="success-panel" id="successPanel" hidden>
+
+                        <div class="success-icon">✓</div>
+
+                        <span class="section-label">REPORT SUBMITTED</span>
+
+                        <h2>Your report has been recorded!</h2>
+
+                        <p>
+                            Thank you for helping make Karachi cleaner.
+                            Keep your reference ID to check your complaint later.
+                        </p>
+
+                        <div class="tracking-box">
+                            <span>Your Report ID</span>
+                            <strong id="trackingId"></strong>
+                        </div>
+
+                        <p class="success-status">
+                            Status: <strong>Pending</strong>
+                        </p>
+
+                        <button
+                            type="button"
+                            class="submit-report-btn"
+                            id="newReport">
+                            Submit Another Report
+                        </button>
+
+                        <a href="../index.html" class="success-home">
+                            Back to Home →
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <aside class="report-sidebar">
+
+                    <div class="side-info-card">
+
+                        <span class="section-label">BEFORE YOU SUBMIT</span>
+
+                        <h3>Help us understand the problem.</h3>
+
+                        <div class="side-tip">
+                            <span>01</span>
+                            <div>
+                                <strong>Choose the correct issue</strong>
+                                <p>Select the category that best describes the waste problem.</p>
+                            </div>
+                        </div>
+
+                        <div class="side-tip">
+                            <span>02</span>
+                            <div>
+                                <strong>Provide a clear location</strong>
+                                <p>Mention your neighbourhood, street and nearby landmark.</p>
+                            </div>
+                        </div>
+
+                        <div class="side-tip">
+                            <span>03</span>
+                            <div>
+                                <strong>Add a photograph</strong>
+                                <p>A clear photo helps demonstrate the actual issue.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="side-note-card">
+                        <div class="side-note-icon">♻</div>
+
+                        <h3>Your report matters.</h3>
+
+                        <p>
+                            Community reports help identify waste problems
+                            and make them easier to track and manage.
+                        </p>
+                    </div>
+
+
+                    <div class="demo-notice">
+                        <strong>Important</strong>
+
+                        <p>
+                            Saaf Karachi is a hackathon prototype.
+                            Submissions are recorded on this platform
+                            and are not automatically sent to government authorities.
+                        </p>
+                    </div>
+
+                </aside>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+
+        <div class="container footer-main">
+
+            <div class="footer-brand">
+
+                <a href="../index.html" class="logo footer-logo">
+                    <span class="logo-mark">S</span>
+                    <span>saaf<span>karachi</span></span>
+                </a>
+
+                <p>
+                    Helping communities highlight waste problems
+                    and work towards cleaner neighbourhoods.
+                </p>
+
+            </div>
+
+
+            <div class="footer-column">
+                <h4>Explore</h4>
+                <a href="../index.html">Home</a>
+                <a href="report.html">Report Waste</a>
+                <a href="map.html">Waste Map</a>
+            </div>
+
+
+            <div class="footer-column">
+                <h4>Our Platform</h4>
+                <a href="../index.html#issues">What to Report</a>
+                <a href="../index.html#how-it-works">How It Works</a>
+                <a href="admin.html">Admin Dashboard</a>
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+            <div class="container">
+                <span>© 2026 Saaf Karachi. Built for a cleaner city.</span>
+                <span>A hackathon prototype, not an official government complaint service.</span>
+            </div>
+        </div>
+
+    </footer>
+
+
+    <script src="../script.js" defer></script>
+
+</body>
+</html>

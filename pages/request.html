@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Requests | Saaf Karachi</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-container">
+        <a href="../index.html" class="logo">
+            <span class="logo-mark">S</span>
+            <span>saaf<span>karachi</span></span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="../index.html">Home</a>
+            <a href="report.html">Report Waste</a>
+            <a href="map.html">Waste Map</a>
+            <a href="request.html" class="active">All Requests</a>
+            <a href="admin.html">Admin Dashboard</a>
+        </nav>
+
+        <button class="menu-toggle" id="menuToggle" type="button"
+            aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+</header>
+
+    <main class="request-page">
+
+        <section class="request-header">
+            <span class="request-tag">COMMUNITY REPORTS</span>
+            <h1>All Waste Requests</h1>
+            <p>Explore submitted waste reports and check the progress of reported issues across Karachi.</p>
+        </section>
+
+        <section class="request-stats">
+
+            <div class="request-stat-card">
+                <span>Total Requests</span>
+                <h2 id="requestsTotal">0</h2>
+            </div>
+
+            <div class="request-stat-card">
+                <span>Pending</span>
+                <h2 id="requestsPending">0</h2>
+            </div>
+
+            <div class="request-stat-card">
+                <span>In Progress</span>
+                <h2 id="requestsProgress">0</h2>
+            </div>
+
+            <div class="request-stat-card">
+                <span>Resolved</span>
+                <h2 id="requestsResolved">0</h2>
+            </div>
+
+        </section>
+
+        <section class="request-container">
+
+            <div class="request-toolbar">
+
+                <div class="request-search">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="requestSearch"
+                        placeholder="Search by ID, area or landmark..."
+                    >
+                </div>
+
+                <select id="requestStatusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+
+                <select id="requestIssueFilter">
+                    <option value="all">All Issue Types</option>
+                    <option value="Garbage Accumulation">Garbage Accumulation</option>
+                    <option value="Overflowing Bin">Overflowing Bin</option>
+                    <option value="Blocked Drain">Blocked Drain</option>
+                    <option value="Illegal Dumping">Illegal Dumping</option>
+                    <option value="Missed Collection">Missed Collection</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <button
+                    type="button"
+                    class="request-clear-btn"
+                    id="clearRequestFilters"
+                >
+                    Clear Filters
+                </button>
+
+            </div>
+
+            <div class="request-results-heading">
+                <div>
+                    <h2>Submitted Reports</h2>
+                    <p id="requestsResultCount">Showing 0 reports</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="request-refresh-btn"
+                    id="refreshRequests"
+                >
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div class="request-table-wrapper">
+
+                <table class="request-table">
+
+                    <thead>
+                        <tr>
+                            <th>Tracking ID</th>
+                            <th>Issue Type</th>
+                            <th>Area</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requestsTableBody"></tbody>
+
+                </table>
+
+                <div class="request-empty" id="requestsEmpty">
+                    <span>📋</span>
+                    <h3>No requests found</h3>
+                    <p>Try changing your filters or submit a new report.</p>
+                    <a href="report.html" class="request-report-link">
+                        Submit a Report
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="request-modal" id="requestModal" aria-hidden="true">
+
+            <div class="request-modal-content">
+
+                <div class="request-modal-heading">
+                    <div>
+                        <span class="request-tag">REPORT DETAILS</span>
+                        <h2>Request Information</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="closeRequestModal"
+                        class="request-modal-close"
+                        aria-label="Close details"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div class="request-details-grid">
+
+                    <div class="request-detail">
+                        <span>Tracking ID</span>
+                        <strong id="requestDetailId">-</strong>
+                    </div>
+
+                    <div class="request-detail">
+                        <span>Status</span>
+                        <strong id="requestDetailStatus">-</strong>
+                    </div>
+
+                    <div class="request-detail">
+                        <span>Issue Type</span>
+                        <strong id="requestDetailIssue">-</strong>
+                    </div>
+
+                    <div class="request-detail">
+                        <span>Area</span>
+                        <strong id="requestDetailArea">-</strong>
+                    </div>
+
+                    <div class="request-detail">
+                        <span>Landmark</span>
+                        <strong id="requestDetailLandmark">-</strong>
+                    </div>
+
+                    <div class="request-detail">
+                        <span>Submitted On</span>
+                        <strong id="requestDetailDate">-</strong>
+                    </div>
+
+                </div>
+
+                <div class="request-description">
+                    <h3>Description</h3>
+                    <p id="requestDetailDescription">No description available.</p>
+                </div>
+
+                <div class="request-description" id="requestPhotoSection">
+                    <h3>Attached Photo</h3>
+                    <img
+                        id="requestDetailPhoto"
+                        src=""
+                        alt="Waste report attachment"
+                    >
+                </div>
+
+                <button
+                    type="button"
+                    class="request-modal-done"
+                    id="requestModalDone"
+                >
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+   <footer class="footer">
+    <div class="footer-bottom">
+        <div class="container">
+            <span>© 2026 Saaf Karachi. Built for a cleaner Karachi.</span>
+        </div>
+    </div>
+</footer>
+
+    <script src="../script.js" defer></script>
+
+</body>
+</html>
