@@ -1412,9 +1412,13 @@
     tabAdminLogin.addEventListener("click", () => switchTab("admin"));
     userAuthToggleBtn.addEventListener("click", () => setUserMode(!isSignUp));
 
-    // User Login / Sign Up
+  
     userAuthForm.addEventListener("submit", event => {
         event.preventDefault();
+
+            const loggedInUser = sessionStorage.getItem("saafKarachiUser");
+
+  
 
         const email = userEmail.value.trim().toLowerCase();
         const password = userPassword.value;
@@ -1599,4 +1603,251 @@
             aiAnalyzeBtn.textContent = "Analyze with AI";
         }
     });
+})();
+
+
+
+(() => {
+    const requestPage = document.querySelector(".request-page");
+
+    if (!requestPage) return;
+
+    const REPORTS_KEY = "saafKarachiReports";
+
+    const searchInput = document.querySelector("#requestSearch");
+    const statusFilter = document.querySelector("#requestStatusFilter");
+    const issueFilter = document.querySelector("#requestIssueFilter");
+    const clearButton = document.querySelector("#clearRequestFilters");
+    const refreshButton = document.querySelector("#refreshRequests");
+
+    const tableBody = document.querySelector("#requestsTableBody");
+    const emptyState = document.querySelector("#requestsEmpty");
+    const resultCount = document.querySelector("#requestsResultCount");
+
+    const totalElement = document.querySelector("#requestsTotal");
+    const pendingElement = document.querySelector("#requestsPending");
+    const progressElement = document.querySelector("#requestsProgress");
+    const resolvedElement = document.querySelector("#requestsResolved");
+
+    const modal = document.querySelector("#requestModal");
+    const closeModal = document.querySelector("#closeRequestModal");
+    const doneButton = document.querySelector("#requestModalDone");
+
+    const detailId = document.querySelector("#requestDetailId");
+    const detailStatus = document.querySelector("#requestDetailStatus");
+    const detailIssue = document.querySelector("#requestDetailIssue");
+    const detailArea = document.querySelector("#requestDetailArea");
+    const detailLandmark = document.querySelector("#requestDetailLandmark");
+    const detailDate = document.querySelector("#requestDetailDate");
+    const detailDescription = document.querySelector("#requestDetailDescription");
+    const photoSection = document.querySelector("#requestPhotoSection");
+    const detailPhoto = document.querySelector("#requestDetailPhoto");
+
+    let reports = [];
+
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+
+    const getReports = () => {
+        try {
+            const savedReports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+            return Array.isArray(savedReports) ? savedReports : [];
+        } catch {
+            return [];
+        }
+    };
+
+    const formatDate = date => {
+        if (!date) return "Not available";
+
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) return "Not available";
+
+        return parsedDate.toLocaleString();
+    };
+
+    const getStatusClass = status => {
+        const value = String(status || "Pending").toLowerCase();
+
+        if (value === "resolved") return "resolved";
+        if (value === "in progress") return "progress";
+
+        return "pending";
+    };
+
+    const updateStatistics = () => {
+        const total = reports.length;
+        const pending = reports.filter(report => report.status === "Pending").length;
+        const progress = reports.filter(report => report.status === "In Progress").length;
+        const resolved = reports.filter(report => report.status === "Resolved").length;
+
+        if (totalElement) totalElement.textContent = total;
+        if (pendingElement) pendingElement.textContent = pending;
+        if (progressElement) progressElement.textContent = progress;
+        if (resolvedElement) resolvedElement.textContent = resolved;
+    };
+
+    const renderReports = () => {
+        const searchTerm = (searchInput?.value || "").trim().toLowerCase();
+        const selectedStatus = statusFilter?.value || "all";
+        const selectedIssue = issueFilter?.value || "all";
+
+        const filteredReports = reports.filter(report => {
+            const searchableText = [
+                report.id,
+                report.issueType,
+                report.area,
+                report.landmark,
+                report.description
+            ].join(" ").toLowerCase();
+
+            const matchesSearch = searchableText.includes(searchTerm);
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                String(report.status || "Pending").toLowerCase() === selectedStatus.toLowerCase();
+
+            const matchesIssue =
+                selectedIssue === "all" ||
+                String(report.issueType || "").toLowerCase() === selectedIssue.toLowerCase();
+
+            return matchesSearch && matchesStatus && matchesIssue;
+        });
+
+        if (resultCount) {
+            resultCount.textContent = filteredReports.length;
+        }
+
+        if (tableBody) {
+            tableBody.innerHTML = filteredReports.map(report => {
+                const status = report.status || "Pending";
+                const statusClass = getStatusClass(status);
+
+                return `
+                    <tr>
+                        <td class="request-id">${escapeHTML(report.id || "N/A")}</td>
+                        <td>${escapeHTML(report.issueType || "Not specified")}</td>
+                        <td>${escapeHTML(report.area || "Not specified")}</td>
+                        <td>${escapeHTML(formatDate(report.createdAt))}</td>
+                        <td>
+                            <span class="request-status ${statusClass}">
+                                ${escapeHTML(status)}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="request-view-btn" data-report-id="${escapeHTML(report.id)}" type="button">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        if (emptyState) {
+            emptyState.hidden = filteredReports.length > 0;
+        }
+
+        if (tableBody) {
+            tableBody.closest(".request-table-wrapper")?.classList.toggle("request-no-results", filteredReports.length === 0);
+        }
+    };
+
+    const refreshReports = () => {
+        reports = getReports();
+        updateStatistics();
+        renderReports();
+    };
+
+    const openDetails = reportId => {
+        const report = reports.find(item => String(item.id) === String(reportId));
+
+        if (!report || !modal) return;
+
+        if (detailId) detailId.textContent = report.id || "N/A";
+        if (detailStatus) {
+            detailStatus.textContent = report.status || "Pending";
+            detailStatus.className = `request-status ${getStatusClass(report.status)}`;
+        }
+        if (detailIssue) detailIssue.textContent = report.issueType || "Not specified";
+        if (detailArea) detailArea.textContent = report.area || "Not specified";
+        if (detailLandmark) detailLandmark.textContent = report.landmark || "Not specified";
+        if (detailDate) detailDate.textContent = formatDate(report.createdAt);
+        if (detailDescription) detailDescription.textContent = report.description || "No description provided.";
+
+        if (photoSection && detailPhoto) {
+            if (report.image) {
+                detailPhoto.src = report.image;
+                photoSection.hidden = false;
+            } else {
+                detailPhoto.removeAttribute("src");
+                photoSection.hidden = true;
+            }
+        }
+
+        modal.hidden = false;
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+    };
+
+    const closeDetails = () => {
+        if (!modal) return;
+
+        modal.hidden = true;
+        modal.classList.remove("active");
+        document.body.style.overflow = "";
+    };
+
+    searchInput?.addEventListener("input", renderReports);
+    statusFilter?.addEventListener("change", renderReports);
+    issueFilter?.addEventListener("change", renderReports);
+
+    clearButton?.addEventListener("click", () => {
+        if (searchInput) searchInput.value = "";
+        if (statusFilter) statusFilter.value = "all";
+        if (issueFilter) issueFilter.value = "all";
+
+        renderReports();
+    });
+
+    refreshButton?.addEventListener("click", () => {
+        refreshReports();
+    });
+
+    tableBody?.addEventListener("click", event => {
+        const viewButton = event.target.closest(".request-view-btn");
+
+        if (!viewButton) return;
+
+        openDetails(viewButton.dataset.reportId);
+    });
+
+    closeModal?.addEventListener("click", closeDetails);
+    doneButton?.addEventListener("click", closeDetails);
+
+    modal?.addEventListener("click", event => {
+        if (event.target === modal) closeDetails();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && modal && !modal.hidden) {
+            closeDetails();
+        }
+    });
+
+    window.addEventListener("storage", event => {
+        if (event.key === REPORTS_KEY) {
+            refreshReports();
+        }
+    });
+
+    window.addEventListener("focus", refreshReports);
+
+    refreshReports();
 })();
