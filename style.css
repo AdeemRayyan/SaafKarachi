@@ -6360,3 +6360,54 @@ body.dark-theme .admin-filters select {
 }
 
 .ai-result-content { white-space: pre-wrap; }
+
+.sort-guide {
+    max-width: 850px;
+    margin: 72px auto;
+    padding: 0 20px;
+}
+
+.sort-intro {
+    margin-bottom: 28px;
+}
+
+.sort-intro h2 {
+    margin-bottom: 8px;
+    color: #12241c;
+}
+
+.sort-intro p,
+.sort-row p {
+    margin: 0;
+    color: #5c6b64;
+    line-height: 1.6;
+}
+
+.sort-row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    padding: 24px 0;
+    border-top: 1px solid #d5e0da;
+}
+
+.sort-row h3 {
+    margin: 0;
+    font-size: 17px;
+    color: #036244;
+}
+
+.sort-row .sort-items {
+    margin-bottom: 6px;
+    color: #12241c;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .sort-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+
