@@ -1,5 +1,5 @@
 // Runs on Vercel's server, so the Gemini key stays hidden from visitors.
-const MODEL = "gemini-3.8-flash";
+const MODELS = ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 export async function POST(request) {
     const key = process.env.GEMINI_API_KEY;
@@ -24,18 +24,29 @@ export async function POST(request) {
             "dispose of each safely. Use short plain-text lines without Markdown symbols. " +
             "If there is no waste in the photo, say so.";
 
-        const reply = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ inline_data: { mime_type: image.type, data } }, { text: prompt }] }]
-                })
-            }
-        );
+        const body = JSON.stringify({
+            contents: [{ parts: [{ inline_data: { mime_type: image.type, data } }, { text: prompt }] }]
+        });
 
-        const result = await reply.json();
+        let reply, result;
+        for (const model of MODELS) {
+            reply = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+                    body
+                }
+            );
+            result = await reply.json();
+
+            // Stop on success, or on errors that retrying won't fix
+            if (reply.ok || ![429, 500, 503].includes(reply.status)) break;
+
+            console.warn(`${model} failed with ${reply.status}`);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
         if (!reply.ok) {
             console.error(result);
             return Response.json({ error: `Gemini error: ${result.error?.message || reply.status}` }, { status: 502 });
