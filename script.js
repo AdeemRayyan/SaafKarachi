@@ -927,300 +927,6 @@
 
 
 (() => {
-
-    const requestsPage = document.querySelector(".requests-page");
-
-    if (!requestsPage) return;
-
-    const REPORTS_KEY = "saafKarachiReports";
-
-    const searchInput = document.querySelector("#requestSearch");
-    const statusFilter = document.querySelector("#requestStatusFilter");
-    const issueFilter = document.querySelector("#requestIssueFilter");
-
-    const clearButton = document.querySelector("#clearRequestFilters");
-    const refreshButton = document.querySelector("#refreshRequests");
-
-    const tableBody = document.querySelector("#requestsTableBody");
-    const emptyState = document.querySelector("#requestsEmpty");
-    const resultCount = document.querySelector("#requestsResultCount");
-
-    const totalElement = document.querySelector("#requestsTotal");
-    const pendingElement = document.querySelector("#requestsPending");
-    const progressElement = document.querySelector("#requestsProgress");
-    const resolvedElement = document.querySelector("#requestsResolved");
-
-    const modal = document.querySelector("#requestModal");
-    const closeModalButton = document.querySelector("#closeRequestModal");
-    const doneButton = document.querySelector("#requestModalDone");
-
-    let allReports = [];
-
-    function getReports() {
-
-        try {
-            const reports = JSON.parse(localStorage.getItem(REPORTS_KEY));
-            return Array.isArray(reports) ? reports : [];
-        } catch (error) {
-            console.error("Unable to load requests:", error);
-            return [];
-        }
-
-    }
-
-    function escapeHTML(value) {
-
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
-
-    }
-
-    function getStatusClass(status) {
-
-        const value = String(status || "").toLowerCase();
-
-        if (value.includes("progress")) return "progress";
-        if (value.includes("resolved")) return "resolved";
-
-        return "pending";
-
-    }
-
-    function formatDate(dateValue) {
-
-        if (!dateValue) return "Date unavailable";
-
-        const date = new Date(dateValue);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Date unavailable";
-        }
-
-        return date.toLocaleDateString("en-PK", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        });
-
-    }
-
-    function updateStatistics() {
-
-        totalElement.textContent = allReports.length;
-
-        pendingElement.textContent = allReports.filter(
-            report => getStatusClass(report.status) === "pending"
-        ).length;
-
-        progressElement.textContent = allReports.filter(
-            report => getStatusClass(report.status) === "progress"
-        ).length;
-
-        resolvedElement.textContent = allReports.filter(
-            report => getStatusClass(report.status) === "resolved"
-        ).length;
-
-    }
-
-    function getFilteredReports() {
-
-        const searchValue = searchInput.value.trim().toLowerCase();
-        const selectedStatus = statusFilter.value.toLowerCase();
-        const selectedIssue = issueFilter.value.toLowerCase();
-
-        return allReports.filter(report => {
-
-            const id = String(report.id || "").toLowerCase();
-            const area = String(report.area || "").toLowerCase();
-            const landmark = String(report.landmark || "").toLowerCase();
-            const issue = String(report.issueType || "").toLowerCase();
-            const status = String(report.status || "Pending").toLowerCase();
-
-            const matchesSearch =
-                id.includes(searchValue) ||
-                area.includes(searchValue) ||
-                landmark.includes(searchValue);
-
-            const matchesStatus =
-                selectedStatus === "all" || status === selectedStatus;
-
-            const matchesIssue =
-                selectedIssue === "all" || issue === selectedIssue;
-
-            return matchesSearch && matchesStatus && matchesIssue;
-
-        });
-
-    }
-
-    function renderRequests() {
-
-        const filteredReports = getFilteredReports();
-
-        resultCount.textContent =
-            `Showing ${filteredReports.length} of ${allReports.length} reports`;
-
-        if (filteredReports.length === 0) {
-            tableBody.innerHTML = "";
-            emptyState.style.display = "block";
-            return;
-        }
-
-        emptyState.style.display = "none";
-
-        tableBody.innerHTML = filteredReports.map(report => {
-
-            const status = getStatusClass(report.status);
-            const originalIndex = allReports.indexOf(report);
-
-            return `
-                <tr>
-                    <td class="request-id">
-                        ${escapeHTML(report.id || "N/A")}
-                    </td>
-                    <td>${escapeHTML(report.issueType || "Other")}</td>
-                    <td>${escapeHTML(report.area || "Not provided")}</td>
-                    <td>${escapeHTML(formatDate(report.createdAt))}</td>
-                    <td>
-                        <span class="request-status ${status}">
-                            ${escapeHTML(report.status || "Pending")}
-                        </span>
-                    </td>
-                    <td>
-                        <button
-                            type="button"
-                            class="request-view-btn"
-                            data-report-index="${originalIndex}"
-                        >
-                            View Details
-                        </button>
-                    </td>
-                </tr>
-            `;
-
-        }).join("");
-
-        tableBody.querySelectorAll("[data-report-index]").forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                const report = allReports[
-                    Number(button.dataset.reportIndex)
-                ];
-
-                if (report) showReportDetails(report);
-
-            });
-
-        });
-
-    }
-
-    function showReportDetails(report) {
-
-        document.querySelector("#requestDetailId").textContent =
-            report.id || "N/A";
-
-        document.querySelector("#requestDetailStatus").textContent =
-            report.status || "Pending";
-
-        document.querySelector("#requestDetailIssue").textContent =
-            report.issueType || "Other";
-
-        document.querySelector("#requestDetailArea").textContent =
-            report.area || "Not provided";
-
-        document.querySelector("#requestDetailLandmark").textContent =
-            report.landmark || "Not provided";
-
-        document.querySelector("#requestDetailDate").textContent =
-            formatDate(report.createdAt);
-
-        document.querySelector("#requestDetailDescription").textContent =
-            report.description || "No description provided.";
-
-        const photoSection = document.querySelector("#requestPhotoSection");
-        const photo = document.querySelector("#requestDetailPhoto");
-
-        if (
-            typeof report.image === "string" &&
-            report.image.startsWith("data:image/")
-        ) {
-            photo.src = report.image;
-            photo.style.display = "block";
-            photoSection.style.display = "block";
-        } else {
-            photo.removeAttribute("src");
-            photo.style.display = "none";
-            photoSection.style.display = "none";
-        }
-
-        modal.classList.add("show");
-        modal.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-
-    }
-
-    function closeModal() {
-
-        modal.classList.remove("show");
-        modal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
-
-    }
-
-    closeModalButton.addEventListener("click", closeModal);
-    doneButton.addEventListener("click", closeModal);
-
-    modal.addEventListener("click", event => {
-
-        if (event.target === modal) closeModal();
-
-    });
-
-    document.addEventListener("keydown", event => {
-
-        if (event.key === "Escape" && modal.classList.contains("show")) {
-            closeModal();
-        }
-
-    });
-
-    searchInput.addEventListener("input", renderRequests);
-    statusFilter.addEventListener("change", renderRequests);
-    issueFilter.addEventListener("change", renderRequests);
-
-    clearButton.addEventListener("click", () => {
-
-        searchInput.value = "";
-        statusFilter.value = "all";
-        issueFilter.value = "all";
-
-        renderRequests();
-
-    });
-
-    refreshButton.addEventListener("click", loadRequests);
-
-    function loadRequests() {
-
-        allReports = getReports();
-
-        updateStatistics();
-        renderRequests();
-
-    }
-
-    loadRequests();
-
-})();
-
-(() => {
     const loginSection = document.querySelector("#adminLoginSection");
     if (!loginSection) return;
 
@@ -1538,8 +1244,8 @@
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            aiMessage.textContent = "Image size must be less than 5MB.";
+        if (file.size > 4 * 1024 * 1024) {
+            aiMessage.textContent = "Image size must be less than 4MB.";
             aiImage.value = "";
             return;
         }
@@ -1721,7 +1427,7 @@
         });
 
         if (resultCount) {
-            resultCount.textContent = filteredReports.length;
+            resultCount.textContent = `Showing ${filteredReports.length} of ${reports.length} reports`;
         }
 
         if (tableBody) {
@@ -1751,7 +1457,7 @@
         }
 
         if (emptyState) {
-            emptyState.hidden = filteredReports.length > 0;
+            emptyState.style.display = filteredReports.length > 0 ? "none" : "block";
         }
 
         if (tableBody) {
@@ -1784,15 +1490,17 @@
         if (photoSection && detailPhoto) {
             if (report.image) {
                 detailPhoto.src = report.image;
+                detailPhoto.style.display = "block";
                 photoSection.hidden = false;
             } else {
                 detailPhoto.removeAttribute("src");
+                detailPhoto.style.display = "none";
                 photoSection.hidden = true;
             }
         }
 
         modal.hidden = false;
-        modal.classList.add("active");
+        modal.classList.add("show");
         document.body.style.overflow = "hidden";
     };
 
@@ -1800,7 +1508,7 @@
         if (!modal) return;
 
         modal.hidden = true;
-        modal.classList.remove("active");
+        modal.classList.remove("show");
         document.body.style.overflow = "";
     };
 
