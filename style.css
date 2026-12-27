@@ -6410,4 +6410,7 @@ body.dark-theme .admin-filters select {
     }
 }
 
+#openUserLogin {
+    min-width: 100px;
+}
 

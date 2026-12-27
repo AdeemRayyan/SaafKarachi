@@ -986,13 +986,10 @@
 
     const ADMIN_AUTH_KEY = "saafKarachiAdminLoggedIn";
     const USER_AUTH_KEY = "saafKarachiUser";
-    const USERS_KEY = "saafKarachiUsers";
 
     // Demo login credentials
     const ADMIN_USER = "admin";
     const ADMIN_PASS = "admin123";
-    const DEMO_USER_EMAIL = "user@saafkarachi.pk";
-    const DEMO_USER_PASS = "user123";
 
     const openUserLogin = document.querySelector("#openUserLogin");
     const openAdminLogin = document.querySelector("#openAdminLogin");
@@ -1022,19 +1019,6 @@
     const modalAdminError = document.querySelector("#modalAdminError");
 
     let isSignUp = false;
-
-    function getUsers() {
-        try {
-            const users = JSON.parse(localStorage.getItem(USERS_KEY));
-            return Array.isArray(users) ? users : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function saveUsers(users) {
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
 
     function getCurrentUser() {
         try {
@@ -1119,65 +1103,60 @@
     userAuthToggleBtn.addEventListener("click", () => setUserMode(!isSignUp));
 
   
-    userAuthForm.addEventListener("submit", event => {
+    // USER LOGIN / SIGN UP (accounts are stored in Firebase)
+    let auth = null;
+    if (window.firebase && firebaseConfig.apiKey !== "PASTE_HERE") {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+    }
+
+    const AUTH_ERRORS = {
+        "auth/email-already-in-use": "An account with this email already exists. Please login.",
+        "auth/invalid-credential": "Wrong email or password.",
+        "auth/weak-password": "Password must be at least 6 characters.",
+        "auth/operation-not-allowed": "Turn on Email/Password in the Firebase console.",
+        "auth/network-request-failed": "No connection. Please try again."
+    };
+
+    function showAuthError(message) {
+        userAuthError.textContent = message;
+        userAuthError.hidden = false;
+    }
+
+    userAuthForm.addEventListener("submit", async event => {
         event.preventDefault();
-
-            const loggedInUser = sessionStorage.getItem("saafKarachiUser");
-
-  
+        if (!auth) return showAuthError("Firebase is not set up yet. Check firebase-config.js.");
 
         const email = userEmail.value.trim().toLowerCase();
         const password = userPassword.value;
-        const users = getUsers();
+        const name = userFullName.value.trim();
+        if (isSignUp && !name) return showAuthError("Please enter your full name.");
 
-        if (isSignUp) {
-            const name = userFullName.value.trim();
+        userAuthError.hidden = true;
+        userAuthSubmit.disabled = true;
 
-            if (!name) {
-                userAuthError.textContent = "Please enter your full name.";
-                userAuthError.hidden = false;
-                return;
+        try {
+            let result;
+            if (isSignUp) {
+                result = await auth.createUserWithEmailAndPassword(email, password);
+                await result.user.updateProfile({ displayName: name });
+            } else {
+                result = await auth.signInWithEmailAndPassword(email, password);
             }
-
-            if (email === DEMO_USER_EMAIL || users.some(u => u.email === email)) {
-                userAuthError.textContent = "An account with this email already exists. Please login.";
-                userAuthError.hidden = false;
-                return;
-            }
-
-            const newUser = { name, email, password };
-            users.push(newUser);
-            saveUsers(users);
 
             sessionStorage.removeItem(ADMIN_AUTH_KEY);
-            sessionStorage.setItem(USER_AUTH_KEY, JSON.stringify({ name, email }));
+            sessionStorage.setItem(USER_AUTH_KEY, JSON.stringify({
+                name: (isSignUp ? name : result.user.displayName) || "Citizen",
+                email
+            }));
             userAuthForm.reset();
             closeModal();
             updateNavAuth();
-            return;
-        }
-
-        let matchedUser = null;
-
-        if (email === DEMO_USER_EMAIL && password === DEMO_USER_PASS) {
-            matchedUser = { name: "Citizen User", email };
-        } else {
-            const found = users.find(u => u.email === email && u.password === password);
-            if (found) matchedUser = { name: found.name, email: found.email };
-        }
-
-        if (matchedUser) {
-            sessionStorage.removeItem(ADMIN_AUTH_KEY);
-            sessionStorage.setItem(USER_AUTH_KEY, JSON.stringify(matchedUser));
-            userAuthError.hidden = true;
-            userAuthForm.reset();
-            closeModal();
-            updateNavAuth();
-        } else {
-            userAuthError.textContent = "Wrong email or password.";
-            userAuthError.hidden = false;
-            userPassword.value = "";
-            userPassword.focus();
+        } catch (error) {
+            console.error(error);
+            showAuthError(AUTH_ERRORS[error.code] || "Login failed: " + error.message);
+        } finally {
+            userAuthSubmit.disabled = false;
         }
     });
 
@@ -1210,6 +1189,7 @@
     navLogoutBtn.addEventListener("click", () => {
         sessionStorage.removeItem(USER_AUTH_KEY);
         sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        if (auth) auth.signOut();
         updateNavAuth();
     });
 
@@ -1230,6 +1210,25 @@
     const aiResult = document.querySelector("#aiResult");
 
     let selectedFile = null;
+
+    // Make the photo smaller before sending, so analysis is faster.
+    async function shrinkImage(file) {
+        try {
+            const bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
+            return blob && blob.size < file.size ? blob : file;
+        } catch {
+            return file;
+        }
+    }
 
     aiImage.addEventListener("change", () => {
         const file = aiImage.files[0];
@@ -1279,7 +1278,7 @@
 
         try {
             const formData = new FormData();
-            formData.append("image", selectedFile);
+            formData.append("image", await shrinkImage(selectedFile));
 
             const response = await fetch("/api/analyze-waste", {
                 method: "POST",

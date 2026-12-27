@@ -30,12 +30,8 @@
 
             <div class="nav-right">
                 <div class="nav-auth" id="navAuthButtons">
-                    <button type="button" class="nav-user-btn" id="openUserLogin">
-                        User<span class="hide-xs"> Login</span>
-                    </button>
-                    <button type="button" class="nav-admin-btn" id="openAdminLogin">
-                        Admin<span class="hide-xs"> Login</span>
-                    </button>
+                    <button type="button" class="nav-admin-btn" id="openUserLogin">Login</button>
+<button type="button" id="openAdminLogin" hidden></button>
                 </div>
 
                 <div class="nav-user-menu" id="navUserMenu" hidden>
@@ -314,7 +310,7 @@
 
                 <div class="form-group">
                     <label for="userPassword">Password</label>
-                    <input type="password" id="userPassword" placeholder="Enter password" autocomplete="current-password" minlength="4" required>
+                    <input type="password" id="userPassword" placeholder="Enter password" autocomplete="current-password" minlength="6" required>
                 </div>
 
                 <p class="auth-error" id="userAuthError" hidden></p>
@@ -346,6 +342,9 @@
         </div>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" defer></script>
+<script src="firebase-config.js" defer></script>
     <script src="script.js" defer></script>
 </body>
 </html>
