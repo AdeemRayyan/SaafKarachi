@@ -6414,14 +6414,13 @@ body.dark-theme .admin-filters select {
     min-width: 100px;
 }
 
-/* ===== SCROLL ANIMATIONS (all pages) ===== */
+
 @media (prefers-reduced-motion: no-preference) {
     @keyframes comeUp { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
 
-    /* Every page fades up when it opens */
+ 
     main { animation: comeUp 0.7s ease backwards; }
 
-    /* Content fades up while scrolling */
     @supports (animation-timeline: view()) {
         .section-heading, .issue-card, .step-card, .community-content, .community-panel, .cta-content,
         .report-form-card, .side-info-card, .side-note-card, .demo-notice,
@@ -6436,17 +6435,18 @@ body.dark-theme .admin-filters select {
     }
 }
 
-/* Green background behind page headings */
+
 .map-header, .request-header, .ai-hero, .report-intro, .admin-header {
     background: radial-gradient(circle at 15% 0%, rgba(16,185,129,0.22), transparent 55%),
                 radial-gradient(circle at 90% 100%, rgba(5,122,85,0.14), transparent 50%),
                 #eef8f2;
 }
 
-/* Spacing and rounded corners for centred headings */
+
 .map-header, .request-header, .ai-hero {
     text-align: center;
     padding: 48px 5%;
     margin-bottom: 28px;
     border-radius: 15px;
 }
+
