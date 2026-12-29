@@ -1,6 +1,98 @@
-(() => {
-    const REPORTS_KEY = "saafKarachiReports";
+// ===== SHARED DATABASE (Firebase) =====
+// Loads Firebase on every page and keeps the reports in sync across devices.
+window.SaafDB = (() => {
+    const base = document.currentScript.src;
+    const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 
+    function load(src) {
+        return new Promise((resolve, reject) => {
+            const tag = document.createElement("script");
+            tag.src = src;
+            tag.onload = resolve;
+            tag.onerror = () => reject(new Error("Could not load " + src));
+            document.head.appendChild(tag);
+        });
+    }
+
+    const ready = (async () => {
+        if (!window.firebase) await load(SDK + "app-compat.js");
+        if (!firebase.auth) await load(SDK + "auth-compat.js");
+        if (!firebase.firestore) await load(SDK + "firestore-compat.js");
+        if (typeof firebaseConfig === "undefined") await load(new URL("firebase-config.js", base).href);
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        return { auth: firebase.auth(), db: firebase.firestore() };
+    })();
+    ready.catch(error => console.error(error));
+
+    // Live list of reports, oldest first. Calls back again whenever anything changes.
+    function watch(callback, onError) {
+        ready.then(({ db }) => {
+            db.collection("reports").orderBy("createdAt", "desc").limit(200)
+                .onSnapshot(
+                    snapshot => callback(snapshot.docs.map(doc => doc.data()).reverse()),
+                    error => { console.error(error); onError?.(error); }
+                );
+        }).catch(error => onError?.(error));
+    }
+
+    // Name and phone are stored separately, so only the admin can read them.
+    async function add(report) {
+        const { db } = await ready;
+        const { fullName, phone, ...publicData } = report;
+        const batch = db.batch();
+        batch.set(db.collection("reports").doc(report.id), publicData);
+        batch.set(db.collection("reportContacts").doc(report.id), { fullName, phone });
+        await batch.commit();
+    }
+
+    async function setStatus(id, status) {
+        const { db } = await ready;
+        await db.collection("reports").doc(id).update({ status, updatedAt: new Date().toISOString() });
+    }
+
+    async function remove(id) {
+        const { db } = await ready;
+        const batch = db.batch();
+        batch.delete(db.collection("reports").doc(id));
+        batch.delete(db.collection("reportContacts").doc(id));
+        await batch.commit();
+    }
+
+    async function contact(id) {
+        const { db } = await ready;
+        const doc = await db.collection("reportContacts").doc(id).get();
+        return doc.data() || {};
+    }
+
+    // Only the admin account passes this check (decided by the database rules).
+    async function isAdmin() {
+        const { auth, db } = await ready;
+        if (!auth.currentUser) return false;
+        try {
+            await db.collection("reportContacts").limit(1).get({ source: "server" });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function adminLogin(email, password) {
+        const { auth } = await ready;
+        await auth.signInWithEmailAndPassword(email.trim().toLowerCase(), password);
+        if (await isAdmin()) return;
+        await auth.signOut();
+        throw new Error("This account is not the admin.");
+    }
+
+    async function logout() {
+        const { auth } = await ready;
+        await auth.signOut();
+    }
+
+    return { ready, watch, add, setStatus, remove, contact, isAdmin, adminLogin, logout };
+})();
+
+(() => {
     // MOBILE NAVIGATION
     const menuToggle = document.querySelector("#menuToggle");
     const navLinks = document.querySelector("#navLinks");
@@ -45,19 +137,6 @@
             toast.classList.remove("show");
             setTimeout(() => toast.remove(), 300);
         }, 3500);
-    }
-
-    function getReports() {
-        try {
-            const reports = JSON.parse(localStorage.getItem(REPORTS_KEY));
-            return Array.isArray(reports) ? reports : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function saveReports(reports) {
-        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
     }
 
     // REPORT PAGE
@@ -370,9 +449,8 @@
                     createdAt: new Date().toISOString()
                 };
 
-                const reports = getReports();
-                reports.push(report);
-                saveReports(reports);
+                if (!navigator.onLine) throw new Error("offline");
+                await SaafDB.add(report);
 
                 trackingId.textContent = report.id;
                 reportForm.hidden = true;
@@ -384,12 +462,9 @@
             } catch (error) {
                 console.error(error);
 
-                const isQuota =
-                    error?.name === "QuotaExceededError" || error?.code === 22;
-
-                const message = isQuota
-                    ? "Browser storage is full. Remove the photo or older demo reports."
-                    : "Unable to save your report. Please try again.";
+                const message = !navigator.onLine
+                    ? "No internet connection. Please try again."
+                    : "Unable to send your report. Please try again.";
 
                 formMessage.textContent = message;
                 showToast(message, "error");
@@ -438,6 +513,7 @@
         const statuses = ["Pending", "In Progress", "Resolved"];
 
         let toastTimer;
+        let reports = [];
 
         function notify(message, type = "success") {
             document.querySelectorAll(".toast-message").forEach(item => item.remove());
@@ -525,7 +601,6 @@
         }
 
         function renderReports() {
-            const reports = getReports();
 
             updateStatistics(reports);
             updateAreaOptions(reports);
@@ -659,7 +734,7 @@
             renderReports();
         });
 
-        tableBody.addEventListener("change", event => {
+        tableBody.addEventListener("change", async event => {
             const select = event.target.closest("[data-status-id]");
             if (!select) return;
 
@@ -668,46 +743,37 @@
 
             if (!statuses.includes(newStatus)) return;
 
-            const reports = getReports();
-            const report = reports.find(item => String(item.id) === reportId);
-
-            if (!report) return;
-
-            report.status = newStatus;
-            report.updatedAt = new Date().toISOString();
-
             try {
-                saveReports(reports);
-                renderReports();
+                await SaafDB.setStatus(reportId, newStatus);
                 notify("Report status updated successfully!");
             } catch (error) {
                 console.error(error);
+                renderReports();
                 notify("Unable to update report.", "error");
             }
         });
 
-        tableBody.addEventListener("click", event => {
+        tableBody.addEventListener("click", async event => {
             const button = event.target.closest("[data-action]");
             if (!button) return;
 
             const reportId = button.dataset.id;
             const action = button.dataset.action;
 
-            const reports = getReports();
             const report = reports.find(item => String(item.id) === reportId);
 
             if (!report) return;
 
             if (action === "view") {
-                openReportDetails(report);
+                const person = await SaafDB.contact(reportId).catch(() => ({}));
+                openReportDetails({ ...report, ...person });
             }
 
             if (action === "delete") {
                 if (!confirm("Are you sure you want to delete this report?")) return;
 
                 try {
-                    saveReports(reports.filter(item => String(item.id) !== reportId));
-                    renderReports();
+                    await SaafDB.remove(reportId);
                     notify("Report deleted successfully!");
                 } catch (error) {
                     console.error(error);
@@ -728,12 +794,10 @@
             }
         });
 
-        window.addEventListener("storage", event => {
-            if (event.key === REPORTS_KEY || event.key === null) renderReports();
-        });
-        window.addEventListener("pageshow", renderReports);
-
-        renderReports();
+        SaafDB.watch(
+            list => { reports = list; renderReports(); },
+            () => notify("Could not load reports. Check the database rules.", "error")
+        );
     }
 })();
 
@@ -741,7 +805,6 @@
     const mapBox = document.querySelector("#wasteMap");
     if (!mapBox) return;
 
-    const REPORTS_KEY = "saafKarachiReports";
     const KARACHI = [24.8607, 67.0011];
     const AREAS = {
         "Gulshan-e-Iqbal": [24.918, 67.097],
@@ -790,14 +853,7 @@
         mapBox.textContent = "The map could not load. Check your internet connection and reload.";
     }
 
-    function getReports() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(REPORTS_KEY));
-            return Array.isArray(saved) ? saved.filter(Boolean) : [];
-        } catch {
-            return [];
-        }
-    }
+    let reports = [];
 
     function getStatus(report) {
         return Object.prototype.hasOwnProperty.call(STATUS, report.status) ? report.status : "Pending";
@@ -842,7 +898,6 @@
     }
 
     function render(moveMap) {
-        const reports = getReports();
         const count = status => reports.filter(report => getStatus(report) === status).length;
         const points = [];
 
@@ -914,15 +969,14 @@
         resetTimer = setTimeout(() => refreshButton.textContent = "↻ Refresh", 1500);
     });
 
-    window.addEventListener("storage", event => {
-        if (event.key === REPORTS_KEY || event.key === null) render(false);
-    });
-
-    window.addEventListener("pageshow", event => {
-        if (event.persisted) render(true);
-    });
-
     render(true);
+
+    let firstLoad = true;
+    SaafDB.watch(list => {
+        reports = list;
+        render(firstLoad);
+        firstLoad = false;
+    });
 })();
 
 
@@ -931,8 +985,6 @@
     if (!loginSection) return;
 
     const ADMIN_AUTH_KEY = "saafKarachiAdminLoggedIn";
-    const ADMIN_USER = "admin";     // Change username here
-    const ADMIN_PASS = "admin123";  // Change password here
 
     const adminHeader = document.querySelector(".admin-header");
     const adminContent = document.querySelector(".admin-content");
@@ -942,37 +994,56 @@
     const loginError = document.querySelector("#adminLoginError");
     const logoutBtn = document.querySelector("#adminLogoutBtn");
 
-    function isLoggedIn() {
-        return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
-    }
+    let loggedIn = false;
+    let checking = false;
+
+    const userLabel = document.querySelector('label[for="adminUsername"]');
+    if (userLabel) userLabel.textContent = "Admin Email";
+    loginUser.placeholder = "Enter admin email";
 
     function updateView() {
-        const loggedIn = isLoggedIn();
         loginSection.hidden = loggedIn;
         if (adminHeader) adminHeader.hidden = !loggedIn;
         if (adminContent) adminContent.hidden = !loggedIn;
     }
 
-    loginForm.addEventListener("submit", event => {
-        event.preventDefault();
+    function setLoggedIn(value) {
+        loggedIn = value;
+        if (value) sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+        else sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        updateView();
+    }
 
-        if (loginUser.value.trim() === ADMIN_USER && loginPass.value === ADMIN_PASS) {
-            sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
-            loginError.hidden = true;
+    loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        loginError.hidden = true;
+        checking = true;
+
+        try {
+            await SaafDB.adminLogin(loginUser.value, loginPass.value);
             loginForm.reset();
-            updateView();
-        } else {
-            loginError.textContent = "Wrong username or password.";
+            setLoggedIn(true);
+        } catch (error) {
+            console.error(error);
+            loginError.textContent = "Wrong admin email or password.";
             loginError.hidden = false;
             loginPass.value = "";
             loginPass.focus();
+        } finally {
+            checking = false;
         }
     });
 
+    SaafDB.ready.then(({ auth }) => {
+        auth.onAuthStateChanged(async () => {
+            if (!checking) setLoggedIn(await SaafDB.isAdmin());
+        });
+    });
+
     if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            sessionStorage.removeItem(ADMIN_AUTH_KEY);
-            updateView();
+        logoutBtn.addEventListener("click", async () => {
+            await SaafDB.logout();
+            setLoggedIn(false);
         });
     }
 
@@ -986,10 +1057,6 @@
 
     const ADMIN_AUTH_KEY = "saafKarachiAdminLoggedIn";
     const USER_AUTH_KEY = "saafKarachiUser";
-
-    // Demo login credentials
-    const ADMIN_USER = "admin";
-    const ADMIN_PASS = "admin123";
 
     const openUserLogin = document.querySelector("#openUserLogin");
     const openAdminLogin = document.querySelector("#openAdminLogin");
@@ -1019,6 +1086,10 @@
     const modalAdminError = document.querySelector("#modalAdminError");
 
     let isSignUp = false;
+
+    const adminLabel = document.querySelector('label[for="modalAdminUsername"]');
+    if (adminLabel) adminLabel.textContent = "Admin Email";
+    modalAdminUsername.placeholder = "Enter admin email";
 
     function getCurrentUser() {
         try {
@@ -1161,13 +1232,12 @@
     });
 
     // Admin Login (redirects straight to Admin Dashboard)
-    modalAdminForm.addEventListener("submit", event => {
+    modalAdminForm.addEventListener("submit", async event => {
         event.preventDefault();
+        modalAdminError.hidden = true;
 
-        if (
-            modalAdminUsername.value.trim() === ADMIN_USER &&
-            modalAdminPassword.value === ADMIN_PASS
-        ) {
+        try {
+            await SaafDB.adminLogin(modalAdminUsername.value, modalAdminPassword.value);
             sessionStorage.removeItem(USER_AUTH_KEY);
             sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
             modalAdminError.hidden = true;
@@ -1177,8 +1247,9 @@
 
             const inPages = window.location.pathname.includes("/pages/");
             window.location.href = inPages ? "admin.html" : "pages/admin.html";
-        } else {
-            modalAdminError.textContent = "Wrong admin username or password.";
+        } catch (error) {
+            console.error(error);
+            modalAdminError.textContent = "Wrong admin email or password.";
             modalAdminError.hidden = false;
             modalAdminPassword.value = "";
             modalAdminPassword.focus();
@@ -1317,8 +1388,6 @@
 
     if (!requestPage) return;
 
-    const REPORTS_KEY = "saafKarachiReports";
-
     const searchInput = document.querySelector("#requestSearch");
     const statusFilter = document.querySelector("#requestStatusFilter");
     const issueFilter = document.querySelector("#requestIssueFilter");
@@ -1357,15 +1426,6 @@
         '"': "&quot;",
         "'": "&#039;"
     })[character]);
-
-    const getReports = () => {
-        try {
-            const savedReports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
-            return Array.isArray(savedReports) ? savedReports : [];
-        } catch {
-            return [];
-        }
-    };
 
     const formatDate = date => {
         if (!date) return "Not available";
@@ -1465,7 +1525,6 @@
     };
 
     const refreshReports = () => {
-        reports = getReports();
         updateStatistics();
         renderReports();
     };
@@ -1548,13 +1607,10 @@
         }
     });
 
-    window.addEventListener("storage", event => {
-        if (event.key === REPORTS_KEY) {
-            refreshReports();
-        }
-    });
-
-    window.addEventListener("focus", refreshReports);
-
     refreshReports();
+
+    SaafDB.watch(list => {
+        reports = list;
+        refreshReports();
+    });
 })();
